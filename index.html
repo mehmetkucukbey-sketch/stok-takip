@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stok Takip Programı</title>
+<style>
+:root{
+  --lacivert:#2F4050; --lacivert2:#3B5266; --acik:#E3E8ED; --zebra:#F4F6F8;
+  --cizgi:#D1D6DB; --yesil:#1F6B3B; --yesilbg:#D6EFD8; --sari:#7F5A00; --saribg:#FFF0C2;
+  --kirmizi:#9C0006; --kirmizibg:#FFC7CE; --metin:#1F2933; --gri:#6B7684; --beyaz:#fff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Arial,"Segoe UI",Helvetica,sans-serif;background:#EDF0F3;color:var(--metin);font-size:14px;line-height:1.45}
+button,input,select,textarea{font-family:inherit;font-size:14px;color:inherit}
+
+/* ---------- ÜST BAŞLIK ---------- */
+header{background:var(--lacivert);color:#fff;padding:14px 18px 0}
+.baslik-satir{display:flex;flex-wrap:wrap;align-items:center;gap:12px;max-width:1240px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:bold;letter-spacing:.3px}
+.logo-kutu{width:30px;height:30px;border-radius:6px;background:#fff;color:var(--lacivert);display:flex;align-items:center;justify-content:center;font-size:17px}
+.baslik-not{margin-left:auto;font-size:12px;color:#C7D0D9;text-align:right}
+nav{max-width:1240px;margin:12px auto 0;display:flex;flex-wrap:wrap;gap:4px}
+nav button{background:transparent;border:0;border-radius:8px 8px 0 0;color:#C7D0D9;padding:10px 16px;cursor:pointer;font-size:14px}
+nav button:hover{background:var(--lacivert2);color:#fff}
+nav button[aria-selected="true"]{background:#EDF0F3;color:var(--lacivert);font-weight:bold}
+
+/* ---------- YERLEŞİM ---------- */
+main{max-width:1240px;margin:0 auto;padding:18px}
+.sayfa{display:none}
+.sayfa.aktif{display:block}
+.kart{background:#fff;border:1px solid var(--cizgi);border-radius:10px;margin-bottom:18px;overflow:hidden}
+.kart>h2{background:var(--lacivert);color:#fff;font-size:14px;padding:10px 14px;font-weight:bold;letter-spacing:.3px}
+.kart>.govde{padding:14px}
+.aciklama{background:var(--acik);border-left:4px solid var(--lacivert);padding:9px 12px;border-radius:6px;font-size:13px;color:#33414F;margin-bottom:14px}
+
+/* ---------- ÖZET KUTULARI ---------- */
+.kutular{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.kutu{background:#fff;border:1px solid var(--cizgi);border-top:3px solid var(--lacivert);border-radius:9px;padding:12px 14px}
+.kutu .etiket{font-size:12px;color:var(--gri)}
+.kutu .deger{font-size:22px;font-weight:bold;margin-top:4px;color:var(--lacivert)}
+.kutu .alt{font-size:11px;color:var(--gri);margin-top:3px}
+.kutu.yesil{border-top-color:#1F6B3B}.kutu.yesil .deger{color:#1F6B3B}
+.kutu.sari{border-top-color:#B8860B}.kutu.sari .deger{color:#8A6400}
+.kutu.kirmizi{border-top-color:#9C0006}.kutu.kirmizi .deger{color:#9C0006}
+
+/* ---------- FORMLAR ---------- */
+.form-izgara{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end}
+.alan{display:flex;flex-direction:column;gap:5px}
+.alan label{font-size:12px;font-weight:bold;color:#3C4A57}
+.alan input,.alan select,.alan textarea{border:1px solid var(--cizgi);border-radius:7px;padding:8px 10px;background:#fff;width:100%}
+.alan input:focus,.alan select:focus,.alan textarea:focus{outline:2px solid #7FA6C9;outline-offset:1px;border-color:#7FA6C9}
+.btn{background:var(--lacivert);color:#fff;border:0;border-radius:7px;padding:9px 16px;cursor:pointer;font-weight:bold}
+.btn:hover{background:var(--lacivert2)}
+.btn.ikincil{background:#fff;color:var(--lacivert);border:1px solid var(--lacivert)}
+.btn.ikincil:hover{background:var(--acik)}
+.btn.tehlike{background:#9C0006}
+.btn.tehlike:hover{background:#B31B22}
+.btn.kucuk{padding:5px 10px;font-size:12px;font-weight:normal}
+.butonlar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.durum-cizgi{margin-top:12px;padding:9px 12px;border-radius:7px;font-size:13px;font-weight:bold;display:none}
+.durum-cizgi.gorunur{display:block}
+.durum-yeni{background:var(--yesilbg);color:var(--yesil)}
+.durum-mevcut{background:var(--saribg);color:var(--sari)}
+.durum-uyari{background:var(--kirmizibg);color:var(--kirmizi)}
+
+/* ---------- TABLOLAR ---------- */
+.tablo-sarmal{overflow-x:auto;border:1px solid var(--cizgi);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:640px;background:#fff}
+th,td{border:1px solid var(--cizgi);padding:7px 9px;text-align:left;vertical-align:middle}
+th{background:var(--lacivert);color:#fff;font-size:12px;position:sticky;top:0}
+tbody tr:nth-child(even){background:var(--zebra)}
+td.sayi,th.sayi{text-align:right;white-space:nowrap}
+td.orta,th.orta{text-align:center}
+.rozet{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:bold;white-space:nowrap}
+.rozet.iyi{background:var(--yesilbg);color:var(--yesil)}
+.rozet.orta{background:var(--saribg);color:var(--sari)}
+.rozet.kotu{background:var(--kirmizibg);color:var(--kirmizi)}
+.bos-satir{text-align:center;color:var(--gri);padding:22px;font-style:italic}
+.stok-hucre{position:relative}
+.stok-bar{height:7px;border-radius:4px;background:var(--cizgi);margin-top:4px;overflow:hidden}
+.stok-bar span{display:block;height:100%;background:linear-gradient(90deg,#E8A33D,#4C9A5E)}
+.araclar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
+.araclar .alan{min-width:150px}
+
+/* ---------- BARKOD ---------- */
+.barkod-svg{display:block;height:38px;width:auto}
+.barkod-no{font-family:"Courier New",monospace;font-size:12px;letter-spacing:1px}
+
+/* ---------- ETİKET SAYFASI ---------- */
+.etiket-izgara{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.etiket{border:1px dashed #9AA5B1;border-radius:6px;padding:8px 6px;text-align:center;background:#fff;page-break-inside:avoid;break-inside:avoid}
+.etiket .ad{font-size:11px;font-weight:bold;height:28px;overflow:hidden;line-height:1.2}
+.etiket svg{margin:4px auto 2px;height:42px;width:auto;display:block;max-width:100%}
+.etiket .no{font-family:"Courier New",monospace;font-size:11px;letter-spacing:1px}
+.etiket .fiyat{font-size:12px;font-weight:bold;margin-top:2px}
+
+/* ---------- BİLDİRİM ---------- */
+#bildirim{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:60}
+.bildirim-kutu{background:var(--lacivert);color:#fff;padding:10px 14px;border-radius:8px;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.22);max-width:320px}
+.bildirim-kutu.iyi{background:#1F6B3B}
+.bildirim-kutu.kotu{background:#9C0006}
+
+/* ---------- PENCERE (MODAL) ---------- */
+.ortu{position:fixed;inset:0;background:rgba(20,28,36,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:70}
+.ortu.gorunur{display:flex}
+.pencere{background:#fff;border-radius:10px;max-width:420px;width:100%;overflow:hidden}
+.pencere h3{background:var(--lacivert);color:#fff;font-size:14px;padding:11px 14px}
+.pencere .icerik{padding:14px;display:flex;flex-direction:column;gap:12px}
+
+/* ---------- KATEGORİ LİSTESİ ---------- */
+.etiket-liste{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.kat-etiket{display:flex;align-items:center;gap:7px;background:var(--acik);border:1px solid var(--cizgi);border-radius:20px;padding:4px 6px 4px 12px;font-size:13px}
+.kat-etiket button{border:0;background:#fff;color:#9C0006;border-radius:50%;width:20px;height:20px;cursor:pointer;font-weight:bold;line-height:1}
+.rehber{list-style:none;display:flex;flex-direction:column;gap:8px}
+.rehber li{background:var(--zebra);border:1px solid var(--cizgi);border-radius:7px;padding:9px 12px;font-size:13px}
+.rehber li b{color:var(--lacivert)}
+footer{text-align:center;color:var(--gri);font-size:12px;padding:6px 0 26px}
+
+@media(max-width:640px){
+  .baslik-not{display:none}
+  main{padding:12px}
+  .etiket-izgara{grid-template-columns:repeat(2,1fr)}
+}
+
+/* ---------- YAZDIRMA ---------- */
+@media print{
+  body{background:#fff}
+  header,nav,footer,#bildirim,.yazdirma-gizle,.aciklama{display:none !important}
+  main{max-width:none;padding:0}
+  .kart{border:0;margin:0}
+  .kart>h2{background:#fff;color:#000;border-bottom:1px solid #000;padding:0 0 6px}
+  .etiket-izgara{gap:4px}
+  .etiket{border:1px dashed #666}
+  table{min-width:0;font-size:11px}
+  th{background:#eee;color:#000}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="baslik-satir">
+    <div class="logo"><span class="logo-kutu">◧</span><span>Stok Takip Programı</span></div>
+    <div class="baslik-not">Para birimi: TL (₺) &nbsp;|&nbsp; Barkod: EAN-13 &nbsp;|&nbsp; Veriler bu tarayıcıda saklanır</div>
+  </div>
+  <nav id="sekmeler">
+    <button type="button" data-sayfa="ozet" aria-selected="true">Özet</button>
+    <button type="button" data-sayfa="giris" aria-selected="false">Ürün Giriş</button>
+    <button type="button" data-sayfa="satis" aria-selected="false">Satış</button>
+    <button type="button" data-sayfa="liste" aria-selected="false">Ürün Listesi</button>
+    <button type="button" data-sayfa="etiket" aria-selected="false">Barkod Etiket</button>
+    <button type="button" data-sayfa="ayarlar" aria-selected="false">Ayarlar</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============ ÖZET ============ -->
+<section class="sayfa aktif" id="sayfa-ozet">
+  <div class="kart">
+    <h2>GENEL DURUM</h2>
+    <div class="govde">
+      <div class="kutular" id="ozet-kutular"></div>
+    </div>
+  </div>
+  <div class="kart">
+    <h2>KATEGORİ DAĞILIMI</h2>
+    <div class="govde"><div class="tablo-sarmal"><table id="ozet-kategori"></table></div></div>
+  </div>
+  <div class="kart">
+    <h2>EN ÇOK SATAN 10 ÜRÜN</h2>
+    <div class="govde"><div class="tablo-sarmal"><table id="ozet-satan"></table></div></div>
+  </div>
+  <div class="kart">
+    <h2>STOĞU AZALAN ÜRÜNLER (5 adet ve altı)</h2>
+    <div class="govde"><div class="tablo-sarmal"><table id="ozet-azalan"></table></div></div>
+  </div>
+</section>
+
+<!-- ============ ÜRÜN GİRİŞ ============ -->
+<section class="sayfa" id="sayfa-giris">
+  <div class="kart">
+    <h2>ÜRÜN GİRİŞİ (STOK GİRİŞİ)</h2>
+    <div class="govde">
+      <p class="aciklama">Yeni ürünü doğrudan buraya yazın. Kayıtlar ürün <b>adına</b> göre eşleşir, kategoriye göre değil; bu yüzden aşağıdaki uyarı satırı adın yeni mi yoksa mevcut bir ürün mü olduğunu anında gösterir. Stok almadan sadece ürün tanımlamak için adedi 0 yazın.</p>
+      <form id="giris-form">
+        <div class="form-izgara">
+          <div class="alan"><label for="g-tarih">Tarih</label><input type="date" id="g-tarih" required></div>
+          <div class="alan"><label for="g-ad">Ürün Adı</label><input type="text" id="g-ad" list="urun-adlari" autocomplete="off" placeholder="Örn: Lego Klasik Kutu" required><datalist id="urun-adlari"></datalist></div>
+          <div class="alan"><label for="g-kategori">Kategori</label><select id="g-kategori" required></select></div>
+          <div class="alan"><label for="g-adet">Giriş Adedi</label><input type="number" id="g-adet" min="0" step="1" value="1" required></div>
+          <div class="alan"><label for="g-fiyat">Birim Alış Fiyatı (₺)</label><input type="number" id="g-fiyat" min="0" step="0.01" value="0" required></div>
+          <div class="alan"><label for="g-not">Tedarikçi / Not</label><input type="text" id="g-not" placeholder="İsteğe bağlı"></div>
+        </div>
+        <div class="durum-cizgi" id="g-durum" role="status"></div>
+        <div class="butonlar">
+          <button type="submit" class="btn">Girişi Kaydet</button>
+          <button type="reset" class="btn ikincil">Formu Temizle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="kart">
+    <h2>STOK GİRİŞ HAREKETLERİ</h2>
+    <div class="govde">
+      <div class="araclar">
+        <div class="alan"><label for="g-ara">Ara</label><input type="search" id="g-ara" placeholder="Ürün adı veya not"></div>
+        <button type="button" class="btn ikincil kucuk" id="g-csv">CSV olarak indir</button>
+      </div>
+      <div class="tablo-sarmal"><table id="giris-tablo"></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SATIŞ ============ -->
+<section class="sayfa" id="sayfa-satis">
+  <div class="kart">
+    <h2>SATIŞ (STOK ÇIKIŞI)</h2>
+    <div class="govde">
+      <p class="aciklama">Ürünü listeden seçin; barkod, kategori, güncel stok ve ortalama maliyet otomatik gelir. Kâr, satış fiyatı ile ortalama alış fiyatı arasındaki farktan hesaplanır.</p>
+      <form id="satis-form">
+        <div class="form-izgara">
+          <div class="alan"><label for="s-tarih">Tarih</label><input type="date" id="s-tarih" required></div>
+          <div class="alan"><label for="s-urun">Ürün</label><select id="s-urun" required></select></div>
+          <div class="alan"><label for="s-adet">Satış Adedi</label><input type="number" id="s-adet" min="1" step="1" value="1" required></div>
+          <div class="alan"><label for="s-fiyat">Birim Satış Fiyatı (₺)</label><input type="number" id="s-fiyat" min="0" step="0.01" value="0" required></div>
+          <div class="alan"><label for="s-not">Müşteri / Not</label><input type="text" id="s-not" placeholder="İsteğe bağlı"></div>
+        </div>
+        <div class="durum-cizgi" id="s-durum" role="status"></div>
+        <div class="butonlar">
+          <button type="submit" class="btn">Satışı Kaydet</button>
+          <button type="reset" class="btn ikincil">Formu Temizle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="kart">
+    <h2>SATIŞ HAREKETLERİ</h2>
+    <div class="govde">
+      <div class="araclar">
+        <div class="alan"><label for="s-ara">Ara</label><input type="search" id="s-ara" placeholder="Ürün adı veya not"></div>
+        <button type="button" class="btn ikincil kucuk" id="s-csv">CSV olarak indir</button>
+      </div>
+      <div class="tablo-sarmal"><table id="satis-tablo"></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ÜRÜN LİSTESİ ============ -->
+<section class="sayfa" id="sayfa-liste">
+  <div class="kart">
+    <h2>ÜRÜN LİSTESİ / STOK KARTI</h2>
+    <div class="govde">
+      <p class="aciklama">Bu sayfa otomatik oluşur. Barkod = 868 + 9 haneli sıra no + EAN-13 kontrol hanesi; barkod görselleri tarayıcıda çizilir, internet gerekmez.</p>
+      <div class="araclar">
+        <div class="alan"><label for="l-ara">Ara</label><input type="search" id="l-ara" placeholder="Ürün adı veya barkod"></div>
+        <div class="alan"><label for="l-kategori">Kategori</label><select id="l-kategori"></select></div>
+        <div class="alan"><label for="l-sirala">Sıralama</label><select id="l-sirala">
+          <option value="barkod">Barkod sırası</option>
+          <option value="ad">Ürün adı (A-Z)</option>
+          <option value="stok">Stok (azalan)</option>
+          <option value="deger">Stok değeri (azalan)</option>
+        </select></div>
+        <button type="button" class="btn ikincil kucuk" id="l-csv">CSV olarak indir</button>
+      </div>
+      <div class="tablo-sarmal"><table id="liste-tablo"></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BARKOD ETİKET ============ -->
+<section class="sayfa" id="sayfa-etiket">
+  <div class="kart yazdirma-gizle">
+    <h2>ETİKET ADETLERİ</h2>
+    <div class="govde">
+      <p class="aciklama">Her ürün için kaç etiket basacağınızı yazın, sonra Yazdır düğmesine basın. Etiketler kesme çizgileriyle sayfaya sığacak şekilde dizilir.</p>
+      <div class="araclar">
+        <button type="button" class="btn ikincil kucuk" id="e-stok">Adetleri mevcut stoktan doldur</button>
+        <button type="button" class="btn ikincil kucuk" id="e-birer">Her ürün için 1 adet</button>
+        <button type="button" class="btn ikincil kucuk" id="e-sifirla">Adetleri sıfırla</button>
+        <label class="alan" style="flex-direction:row;align-items:center;gap:7px"><input type="checkbox" id="e-fiyat" style="width:auto"> <span style="font-size:12px;font-weight:bold">Etikette satış fiyatı göster</span></label>
+      </div>
+      <div class="tablo-sarmal"><table id="etiket-tablo"></table></div>
+      <div class="butonlar">
+        <button type="button" class="btn" id="e-yazdir">Etiketleri Yazdır</button>
+      </div>
+    </div>
+  </div>
+  <div class="kart">
+    <h2 id="e-onizleme-baslik">ETİKET ÖNİZLEME</h2>
+    <div class="govde"><div class="etiket-izgara" id="etiket-alan"></div></div>
+  </div>
+</section>
+
+<!-- ============ AYARLAR ============ -->
+<section class="sayfa" id="sayfa-ayarlar">
+  <div class="kart">
+    <h2>KATEGORİLER</h2>
+    <div class="govde">
+      <div class="etiket-liste" id="kat-liste"></div>
+      <form id="kat-form" class="araclar" style="margin:0">
+        <div class="alan"><label for="kat-yeni">Yeni kategori</label><input type="text" id="kat-yeni" placeholder="Örn: Oyuncak" required></div>
+        <button type="submit" class="btn kucuk">Ekle</button>
+      </form>
+    </div>
+  </div>
+  <div class="kart">
+    <h2>VERİ YEDEKLEME</h2>
+    <div class="govde">
+      <p class="aciklama">Veriler bu tarayıcıda saklanır. Başka bir cihaza taşımak veya yedek almak için yedek dosyasını indirin; yeni cihazda aynı dosyayı geri yükleyin.</p>
+      <div class="butonlar" style="margin-top:0">
+        <button type="button" class="btn" id="a-yedek">Yedek dosyası indir</button>
+        <button type="button" class="btn ikincil" id="a-geri">Yedekten geri yükle</button>
+        <input type="file" id="a-dosya" accept="application/json,.json" hidden>
+        <button type="button" class="btn ikincil" id="a-ornek">Örnek veri yükle</button>
+        <button type="button" class="btn tehlike" id="a-temizle">Tüm verileri sil</button>
+      </div>
+    </div>
+  </div>
+  <div class="kart">
+    <h2>KULLANIM KILAVUZU</h2>
+    <div class="govde">
+      <ul class="rehber">
+        <li><b>1)</b> Yeni ürün eklemek için <b>Ürün Giriş</b> sayfasını kullanın. Ürün adını yazın, kategoriyi seçin, adet ve alış fiyatını girin. Ürün kartı ve barkodu otomatik oluşur.</li>
+        <li><b>2)</b> Ürün adı kutusunun altındaki uyarı satırı, adın yeni bir ürün mü yoksa mevcut bir ürün mü olduğunu söyler. Yeni ürün girdiğinizi düşünürken <b>MEVCUT ÜRÜN</b> yazıyorsa adı kontrol edin.</li>
+        <li><b>3)</b> Satış yapmak için <b>Satış</b> sayfasında ürünü listeden seçin. Stoktan fazla satış girerseniz uyarı alırsınız.</li>
+        <li><b>4)</b> <b>Ürün Listesi</b> sayfasında stok, ortalama alış fiyatı, stok değeri ve barkod görseli otomatik hesaplanır.</li>
+        <li><b>5)</b> <b>Barkod Etiket</b> sayfasında adetleri yazıp yazdırın; barkodlar tarayıcıda çizildiği için yazı tipi kurmanız veya internete bağlı olmanız gerekmez.</li>
+        <li><b>6)</b> Bu sayfa tek dosyadır. Ücretsiz bir yayın hizmetine sürükleyip bırakarak internete koyabilir, telefondan da açabilirsiniz.</li>
+        <li><b>7)</b> Veriler kullandığınız cihazın tarayıcısında saklanır. Tarayıcı geçmişini/site verilerini silmek verileri de siler; düzenli olarak yedek dosyası indirin.</li>
+        <li><b>8)</b> Aynı verileri birden fazla kişinin ortak kullanması gerekiyorsa yedek dosyasıyla taşımak yerine ortak veritabanlı bir sürüm gerekir.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>Stok Takip Programı · tek dosyalık çevrimdışı sürüm</footer>
+</main>
+
+<div class="ortu" id="pencere-ortu">
+  <div class="pencere" role="dialog" aria-modal="true" aria-labelledby="pencere-baslik">
+    <h3 id="pencere-baslik">Ürünü Düzenle</h3>
+    <form class="icerik" id="duzenle-form">
+      <div class="alan"><label for="d-ad">Ürün Adı</label><input type="text" id="d-ad" required></div>
+      <div class="alan"><label for="d-kategori">Kategori</label><select id="d-kategori"></select></div>
+      <div class="butonlar" style="margin:0;justify-content:flex-end">
+        <button type="button" class="btn ikincil" id="d-iptal">İptal</button>
+        <button type="submit" class="btn">Kaydet</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="bildirim" aria-live="polite"></div>
+
+<script>
+/* ==========================================================
+   Stok Takip Programı - tek dosyalık çevrimdışı sürüm
+   Tüm veriler tarayıcının yerel deposunda saklanır.
+   ========================================================== */
+(function () {
+  "use strict";
+
+  var ANAHTAR = "stokTakip_v1";
+  var VARSAYILAN_KATEGORILER = ["Elektronik", "Kırtasiye", "Ev & Yaşam", "Tekstil", "Gıda",
+    "Kozmetik", "Oyuncak", "Temizlik", "Bahçe", "Otomotiv", "Aksesuar", "Diğer"];
+  var AZALAN_SINIR = 5;
+
+  var D = {
+    urunler: [], girisler: [], satislar: [],
+    kategoriler: VARSAYILAN_KATEGORILER.slice(),
+    etiketAdet: {}, sonSira: 0, sonId: 0
+  };
+  var duzenlenenId = null;
+
+  /* ---------------- yardımcılar ---------------- */
+  function el(id) { return document.getElementById(id); }
+  function yeniId() { D.sonId += 1; return D.sonId; }
+  function anahtarla(ad) { return String(ad || "").trim().toLocaleLowerCase("tr").replace(/\s+/g, " "); }
+  function sayi(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
+
+  function para(n) {
+    return sayi(n).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " \u20ba";
+  }
+  function adet(n) { return sayi(n).toLocaleString("tr-TR"); }
+  function tarihYaz(t) {
+    if (!t) return "";
+    var p = String(t).split("-");
+    return p.length === 3 ? p[2] + "." + p[1] + "." + p[0] : t;
+  }
+  function bugun() {
+    var d = new Date(), a = d.getMonth() + 1, g = d.getDate();
+    return d.getFullYear() + "-" + (a < 10 ? "0" + a : a) + "-" + (g < 10 ? "0" + g : g);
+  }
+
+  function bildir(mesaj, tur) {
+    var kap = el("bildirim");
+    var k = document.createElement("div");
+    k.className = "bildirim-kutu" + (tur ? " " + tur : "");
+    k.textContent = mesaj;
+    kap.appendChild(k);
+    setTimeout(function () { if (k.parentNode) k.parentNode.removeChild(k); }, 3600);
+  }
+
+  /* ---------------- kayıt / yükleme ---------------- */
+  function kaydet() {
+    try { localStorage.setItem(ANAHTAR, JSON.stringify(D)); }
+    catch (e) { bildir("Veriler kaydedilemedi. Tarayıcı deposu dolu veya kapalı olabilir.", "kotu"); }
+  }
+  function yukle() {
+    var ham = null;
+    try { ham = localStorage.getItem(ANAHTAR); } catch (e) { ham = null; }
+    if (!ham) return;
+    try { icerikAl(JSON.parse(ham)); } catch (e) { bildir("Kayıtlı veriler okunamadı.", "kotu"); }
+  }
+  function icerikAl(o) {
+    if (!o || typeof o !== "object") throw new Error("geçersiz");
+    D.urunler = Array.isArray(o.urunler) ? o.urunler : [];
+    D.girisler = Array.isArray(o.girisler) ? o.girisler : [];
+    D.satislar = Array.isArray(o.satislar) ? o.satislar : [];
+    D.kategoriler = (Array.isArray(o.kategoriler) && o.kategoriler.length) ? o.kategoriler : VARSAYILAN_KATEGORILER.slice();
+    D.etiketAdet = (o.etiketAdet && typeof o.etiketAdet === "object") ? o.etiketAdet : {};
+    D.sonSira = sayi(o.sonSira);
+    D.sonId = sayi(o.sonId);
+    var enb = 0, ens = 0, i;
+    for (i = 0; i < D.urunler.length; i++) { enb = Math.max(enb, sayi(D.urunler[i].id)); ens = Math.max(ens, sayi(D.urunler[i].sira)); }
+    for (i = 0; i < D.girisler.length; i++) enb = Math.max(enb, sayi(D.girisler[i].id));
+    for (i = 0; i < D.satislar.length; i++) enb = Math.max(enb, sayi(D.satislar[i].id));
+    D.sonId = Math.max(D.sonId, enb);
+    D.sonSira = Math.max(D.sonSira, ens);
+  }
+
+  /* ---------------- EAN-13 barkod ---------------- */
+  var SOL_A = ["0001101", "0011001", "0010011", "0111101", "0100011", "0110001", "0101111", "0111011", "0110111", "0001011"];
+  var SOL_B = ["0100111", "0110011", "0011011", "0100001", "0011101", "0111001", "0000101", "0010001", "0001001", "0010111"];
+  var SAG_C = ["1110010", "1100110", "1101100", "1000010", "1011100", "1001110", "1010000", "1000100", "1001000", "1110100"];
+  var DESEN = ["AAAAAA", "AABABB", "AABBAB", "AABBBA", "ABAABB", "ABBAAB", "ABBBAA", "ABABAB", "ABABBA", "ABBABA"];
+
+  function kontrolHanesi(on12) {
+    var tek = 0, cift = 0;
+    for (var i = 0; i < 12; i++) {
+      var r = parseInt(on12.charAt(i), 10);
+      if (i % 2 === 0) tek += r; else cift += r;
+    }
+    return (10 - ((tek + 3 * cift) % 10)) % 10;
+  }
+  function barkodUret(sira) {
+    var govde = "868" + String(sira).replace(/\D/g, "").padStart(9, "0");
+    govde = govde.slice(0, 12);
+    return govde + kontrolHanesi(govde);
+  }
+  /* barkodu SVG olarak çizer (yalnızca rakamlardan oluşan güvenli girdi) */
+  function barkodSvg(kod, yukseklik, rakamGoster) {
+    if (!/^\d{13}$/.test(kod)) return "";
+    var ilk = parseInt(kod.charAt(0), 10), desen = DESEN[ilk];
+    var bit = "101", i;
+    for (i = 1; i <= 6; i++) {
+      var r = parseInt(kod.charAt(i), 10);
+      bit += (desen.charAt(i - 1) === "A") ? SOL_A[r] : SOL_B[r];
+    }
+    bit += "01010";
+    for (i = 7; i <= 12; i++) bit += SAG_C[parseInt(kod.charAt(i), 10)];
+    bit += "101";
+
+    var solBosluk = 11, sagBosluk = 7, genislik = solBosluk + bit.length + sagBosluk;
+    var h = yukseklik || 100, altPay = rakamGoster ? 22 : 6, tam = h + altPay;
+    var koruma = { 0: 1, 1: 1, 2: 1, 45: 1, 46: 1, 47: 1, 48: 1, 49: 1, 92: 1, 93: 1, 94: 1 };
+    var s = '<svg class="barkod-svg" viewBox="0 0 ' + genislik + " " + tam + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Barkod ' + kod + '">';
+    s += '<rect x="0" y="0" width="' + genislik + '" height="' + tam + '" fill="#ffffff"/>';
+    for (i = 0; i < bit.length; i++) {
+      if (bit.charAt(i) !== "1") continue;
+      var uzun = koruma[i] ? (rakamGoster ? h + 12 : h) : h;
+      s += '<rect x="' + (solBosluk + i) + '" y="0" width="1" height="' + uzun + '" fill="#000000"/>';
+    }
+    if (rakamGoster) {
+      var y = h + 19, ty = 'font-family="Courier New,monospace" font-size="15" fill="#000000"';
+      s += '<text x="' + (solBosluk - 9) + '" y="' + y + '" ' + ty + '>' + kod.charAt(0) + "</text>";
+      s += '<text x="' + (solBosluk + 21) + '" y="' + y + '" ' + ty + ' text-anchor="middle" letter-spacing="3">' + kod.slice(1, 7) + "</text>";
+      s += '<text x="' + (solBosluk + 68) + '" y="' + y + '" ' + ty + ' text-anchor="middle" letter-spacing="3">' + kod.slice(7) + "</text>";
+    }
+    return s + "</svg>";
+  }
+
+  /* ---------------- hesaplamalar ---------------- */
+  function urunBul(id) {
+    for (var i = 0; i < D.urunler.length; i++) if (D.urunler[i].id === id) return D.urunler[i];
+    return null;
+  }
+  function adaGoreBul(ad) {
+    var a = anahtarla(ad);
+    for (var i = 0; i < D.urunler.length; i++) if (anahtarla(D.urunler[i].ad) === a) return D.urunler[i];
+    return null;
+  }
+  function benzerVar(ad, hariciId) {
+    var a = anahtarla(ad);
+    if (a.length < 3) return null;
+    var kok = a.slice(0, Math.min(6, a.length));
+    for (var i = 0; i < D.urunler.length; i++) {
+      var u = D.urunler[i], b = anahtarla(u.ad);
+      if (u.id === hariciId || b === a) continue;
+      if (b.indexOf(kok) === 0 || a.indexOf(b.slice(0, Math.min(6, b.length))) === 0) return u;
+    }
+    return null;
+  }
+
+  /* her ürün için toplamlar */
+  function ozetHesapla() {
+    var h = {}, i, k;
+    for (i = 0; i < D.urunler.length; i++) {
+      h[D.urunler[i].id] = { girisAdet: 0, girisTutar: 0, satisAdet: 0, satisTutar: 0, satisMaliyet: 0, sonAlis: 0 };
+    }
+    for (i = 0; i < D.girisler.length; i++) {
+      k = h[D.girisler[i].urunId]; if (!k) continue;
+      k.girisAdet += sayi(D.girisler[i].adet);
+      k.girisTutar += sayi(D.girisler[i].adet) * sayi(D.girisler[i].fiyat);
+      k.sonAlis = sayi(D.girisler[i].fiyat);
+    }
+    for (i = 0; i < D.satislar.length; i++) {
+      k = h[D.satislar[i].urunId]; if (!k) continue;
+      k.satisAdet += sayi(D.satislar[i].adet);
+      k.satisTutar += sayi(D.satislar[i].adet) * sayi(D.satislar[i].fiyat);
+    }
+    for (var id in h) {
+      if (!Object.prototype.hasOwnProperty.call(h, id)) continue;
+      k = h[id];
+      k.ortAlis = k.girisAdet > 0 ? k.girisTutar / k.girisAdet : 0;
+      k.stok = k.girisAdet - k.satisAdet;
+      k.deger = k.stok * k.ortAlis;
+      k.kar = k.satisTutar - k.satisAdet * k.ortAlis;
+    }
+    return h;
+  }
+  function urunSatirlari() {
+    var h = ozetHesapla();
+    return D.urunler.map(function (u) {
+      var k = h[u.id] || {};
+      return {
+        id: u.id, sira: u.sira, ad: u.ad, kategori: u.kategori, barkod: barkodUret(u.sira),
+        giris: sayi(k.girisAdet), cikis: sayi(k.satisAdet), stok: sayi(k.stok),
+        ortAlis: sayi(k.ortAlis), deger: sayi(k.deger), sonAlis: sayi(k.sonAlis),
+        satisTutar: sayi(k.satisTutar), kar: sayi(k.kar)
+      };
+    });
+  }
+
+  /* ---------------- tablo kurma yardımcıları ---------------- */
+  function tabloKur(tablo, basliklar) {
+    tablo.innerHTML = "";
+    var thead = document.createElement("thead"), tr = document.createElement("tr");
+    basliklar.forEach(function (b) {
+      var th = document.createElement("th");
+      th.textContent = typeof b === "string" ? b : b.ad;
+      if (typeof b !== "string" && b.hiza) th.className = b.hiza;
+      tr.appendChild(th);
+    });
+    thead.appendChild(tr); tablo.appendChild(thead);
+    var tbody = document.createElement("tbody"); tablo.appendChild(tbody);
+    return tbody;
+  }
+  function hucre(tr, metin, sinif) {
+    var td = document.createElement("td");
+    if (sinif) td.className = sinif;
+    td.textContent = metin === null || metin === undefined ? "" : String(metin);
+    tr.appendChild(td);
+    return td;
+  }
+  function bosSatir(tbody, sutun, metin) {
+    var tr = document.createElement("tr"), td = document.createElement("td");
+    td.colSpan = sutun; td.className = "bos-satir"; td.textContent = metin;
+    tr.appendChild(td); tbody.appendChild(tr);
+  }
+  function rozet(tr, metin, sinif) {
+    var td = document.createElement("td");
+    td.className = "orta";
+    var s = document.createElement("span");
+    s.className = "rozet " + sinif; s.textContent = metin;
+    td.appendChild(s); tr.appendChild(td);
+    return td;
+  }
+
+  /* ---------------- ÖZET ---------------- */
+  function ozetCiz() {
+    var sat = urunSatirlari(), i;
+    var cesit = sat.length, stokAdet = 0, stokDeger = 0, satisTutar = 0, kar = 0, azalan = 0, tukenen = 0;
+    for (i = 0; i < sat.length; i++) {
+      stokAdet += sat[i].stok; stokDeger += sat[i].deger;
+      satisTutar += sat[i].satisTutar; kar += sat[i].kar;
+      if (sat[i].stok <= 0) tukenen++;
+      else if (sat[i].stok <= AZALAN_SINIR) azalan++;
+    }
+    var kutular = [
+      { e: "Ürün çeşidi", d: adet(cesit), a: "Kayıtlı stok kartı", s: "" },
+      { e: "Toplam stok adedi", d: adet(stokAdet), a: "Depodaki tüm parçalar", s: "" },
+      { e: "Stok değeri (maliyet)", d: para(stokDeger), a: "Ortalama alış fiyatı üzerinden", s: "" },
+      { e: "Toplam satış", d: para(satisTutar), a: D.satislar.length + " satış hareketi", s: "yesil" },
+      { e: "Toplam kâr", d: para(kar), a: "Satış - ortalama maliyet", s: kar < 0 ? "kirmizi" : "yesil" },
+      { e: "Stoğu azalan", d: adet(azalan), a: AZALAN_SINIR + " adet ve altı", s: "sari" },
+      { e: "Tükenen ürün", d: adet(tukenen), a: "Stok 0 veya altı", s: "kirmizi" }
+    ];
+    var kap = el("ozet-kutular"); kap.innerHTML = "";
+    kutular.forEach(function (k) {
+      var d = document.createElement("div"); d.className = "kutu " + k.s;
+      var a = document.createElement("div"); a.className = "etiket"; a.textContent = k.e;
+      var b = document.createElement("div"); b.className = "deger"; b.textContent = k.d;
+      var c = document.createElement("div"); c.className = "alt"; c.textContent = k.a;
+      d.appendChild(a); d.appendChild(b); d.appendChild(c); kap.appendChild(d);
+    });
+
+    /* kategori dağılımı */
+    var tb = tabloKur(el("ozet-kategori"), ["Kategori", { ad: "Ürün çeşidi", hiza: "sayi" },
+      { ad: "Stok adedi", hiza: "sayi" }, { ad: "Stok değeri", hiza: "sayi" }, { ad: "Satış tutarı", hiza: "sayi" }]);
+    var kat = {};
+    for (i = 0; i < sat.length; i++) {
+      var ad = sat[i].kategori || "Diğer";
+      if (!kat[ad]) kat[ad] = { c: 0, s: 0, d: 0, t: 0 };
+      kat[ad].c++; kat[ad].s += sat[i].stok; kat[ad].d += sat[i].deger; kat[ad].t += sat[i].satisTutar;
+    }
+    var adlar = Object.keys(kat).sort(function (a, b) { return kat[b].d - kat[a].d; });
+    if (!adlar.length) bosSatir(tb, 5, "Henüz ürün yok.");
+    adlar.forEach(function (a) {
+      var tr = document.createElement("tr");
+      hucre(tr, a); hucre(tr, adet(kat[a].c), "sayi"); hucre(tr, adet(kat[a].s), "sayi");
+      hucre(tr, para(kat[a].d), "sayi"); hucre(tr, para(kat[a].t), "sayi");
+      tb.appendChild(tr);
+    });
+
+    /* en çok satan */
+    tb = tabloKur(el("ozet-satan"), ["Ürün", "Kategori", { ad: "Satan adet", hiza: "sayi" },
+      { ad: "Satış tutarı", hiza: "sayi" }, { ad: "Kâr", hiza: "sayi" }]);
+    var satan = sat.filter(function (u) { return u.cikis > 0; })
+      .sort(function (a, b) { return b.cikis - a.cikis; }).slice(0, 10);
+    if (!satan.length) bosSatir(tb, 5, "Henüz satış kaydı yok.");
+    satan.forEach(function (u) {
+      var tr = document.createElement("tr");
+      hucre(tr, u.ad); hucre(tr, u.kategori); hucre(tr, adet(u.cikis), "sayi");
+      hucre(tr, para(u.satisTutar), "sayi"); hucre(tr, para(u.kar), "sayi");
+      tb.appendChild(tr);
+    });
+
+    /* stoğu azalan */
+    tb = tabloKur(el("ozet-azalan"), ["Ürün", "Kategori", "Barkod No",
+      { ad: "Stok", hiza: "sayi" }, { ad: "Durum", hiza: "orta" }]);
+    var az = sat.filter(function (u) { return u.stok <= AZALAN_SINIR; })
+      .sort(function (a, b) { return a.stok - b.stok; });
+    if (!az.length) bosSatir(tb, 5, "Stoğu azalan ürün yok.");
+    az.forEach(function (u) {
+      var tr = document.createElement("tr");
+      hucre(tr, u.ad); hucre(tr, u.kategori);
+      hucre(tr, u.barkod, "barkod-no");
+      hucre(tr, adet(u.stok), "sayi");
+      if (u.stok <= 0) rozet(tr, "TÜKENDİ", "kotu");
+      else rozet(tr, "AZALDI", "orta");
+      tb.appendChild(tr);
+    });
+  }
+
+  /* ---------------- ÜRÜN GİRİŞ ---------------- */
+  function girisDurumGuncelle() {
+    var kutu = el("g-durum"), ad = el("g-ad").value.trim();
+    kutu.className = "durum-cizgi";
+    if (!ad) { kutu.textContent = ""; return; }
+    var mevcut = adaGoreBul(ad);
+    kutu.classList.add("gorunur");
+    if (mevcut) {
+      kutu.classList.add("durum-mevcut");
+      kutu.textContent = "MEVCUT ÜRÜN - hareket \"" + mevcut.ad + "\" kartına eklenecek (barkod " + barkodUret(mevcut.sira) + ").";
+      el("g-kategori").value = mevcut.kategori;
+      return;
+    }
+    var benzer = benzerVar(ad, null);
+    if (benzer) {
+      kutu.classList.add("durum-uyari");
+      kutu.textContent = "YENİ ÜRÜN - dikkat: \"" + benzer.ad + "\" adlı benzer bir ürün var, adı kontrol edin.";
+      return;
+    }
+    kutu.classList.add("durum-yeni");
+    kutu.textContent = "YENİ ÜRÜN - yeni stok kartı ve barkod oluşturulacak.";
+  }
+
+  function girisKaydet(e) {
+    e.preventDefault();
+    var ad = el("g-ad").value.trim();
+    var kategori = el("g-kategori").value;
+    var miktar = sayi(el("g-adet").value);
+    var fiyat = sayi(el("g-fiyat").value);
+    if (!ad) { bildir("Ürün adı boş olamaz.", "kotu"); return; }
+    if (miktar < 0) { bildir("Adet 0 veya daha büyük olmalı.", "kotu"); return; }
+
+    var urun = adaGoreBul(ad);
+    if (!urun) {
+      D.sonSira += 1;
+      urun = { id: yeniId(), sira: D.sonSira, ad: ad, kategori: kategori || "Diğer" };
+      D.urunler.push(urun);
+      bildir("Yeni ürün oluşturuldu: " + urun.ad + " (barkod " + barkodUret(urun.sira) + ")", "iyi");
+    } else {
+      if (kategori && urun.kategori !== kategori) urun.kategori = kategori;
+      bildir("Giriş mevcut ürüne eklendi: " + urun.ad, "iyi");
+    }
+    D.girisler.push({
+      id: yeniId(), tarih: el("g-tarih").value || bugun(), urunId: urun.id,
+      adet: miktar, fiyat: fiyat, not: el("g-not").value.trim()
+    });
+    kaydet(); hepsiniCiz();
+    el("g-ad").value = ""; el("g-adet").value = "1"; el("g-fiyat").value = "0"; el("g-not").value = "";
+    girisDurumGuncelle(); el("g-ad").focus();
+  }
+
+  function girisTabloCiz() {
+    var ara = anahtarla(el("g-ara").value);
+    var tb = tabloKur(el("giris-tablo"), ["Tarih", "Ürün Adı", "Kategori", "Barkod No",
+      { ad: "Giriş Adedi", hiza: "sayi" }, { ad: "Birim Alış", hiza: "sayi" },
+      { ad: "Toplam Tutar", hiza: "sayi" }, "Tedarikçi / Not", { ad: "İşlem", hiza: "orta" }]);
+    var kayit = D.girisler.slice().reverse().filter(function (g) {
+      var u = urunBul(g.urunId); if (!u) return false;
+      if (!ara) return true;
+      return anahtarla(u.ad).indexOf(ara) >= 0 || anahtarla(g.not).indexOf(ara) >= 0;
+    });
+    if (!kayit.length) { bosSatir(tb, 9, "Kayıt yok."); return; }
+    kayit.forEach(function (g) {
+      var u = urunBul(g.urunId), tr = document.createElement("tr");
+      hucre(tr, tarihYaz(g.tarih)); hucre(tr, u.ad); hucre(tr, u.kategori);
+      hucre(tr, barkodUret(u.sira), "barkod-no");
+      hucre(tr, adet(g.adet), "sayi"); hucre(tr, para(g.fiyat), "sayi");
+      hucre(tr, para(sayi(g.adet) * sayi(g.fiyat)), "sayi"); hucre(tr, g.not || "");
+      var td = document.createElement("td"); td.className = "orta";
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "btn tehlike kucuk"; b.textContent = "Sil";
+      b.addEventListener("click", function () { hareketSil("girisler", g.id); });
+      td.appendChild(b); tr.appendChild(td);
+      tb.appendChild(tr);
+    });
+  }
+
+  /* ---------------- SATIŞ ---------------- */
+  function satisDurumGuncelle() {
+    var kutu = el("s-durum"), id = sayi(el("s-urun").value);
+    kutu.className = "durum-cizgi";
+    if (!id) { kutu.textContent = ""; return; }
+    var sat = urunSatirlari(), u = null;
+    for (var i = 0; i < sat.length; i++) if (sat[i].id === id) u = sat[i];
+    if (!u) { kutu.textContent = ""; return; }
+    var istenen = sayi(el("s-adet").value);
+    kutu.classList.add("gorunur");
+    var temel = u.ad + " \u00b7 barkod " + u.barkod + " \u00b7 güncel stok " + adet(u.stok) +
+      " \u00b7 ortalama maliyet " + para(u.ortAlis);
+    if (istenen > u.stok) {
+      kutu.classList.add("durum-uyari");
+      kutu.textContent = "STOK AŞIMI - " + temel + ". Stoktan fazla satış giriyorsunuz.";
+    } else {
+      kutu.classList.add("durum-mevcut");
+      var kar = (sayi(el("s-fiyat").value) - u.ortAlis) * istenen;
+      kutu.textContent = temel + " \u00b7 tahmini kâr " + para(kar);
+    }
+  }
+
+  function satisKaydet(e) {
+    e.preventDefault();
+    var id = sayi(el("s-urun").value), miktar = sayi(el("s-adet").value);
+    var urun = urunBul(id);
+    if (!urun) { bildir("Önce bir ürün seçin.", "kotu"); return; }
+    if (miktar <= 0) { bildir("Satış adedi 0'dan büyük olmalı.", "kotu"); return; }
+    var sat = urunSatirlari(), stok = 0;
+    for (var i = 0; i < sat.length; i++) if (sat[i].id === id) stok = sat[i].stok;
+    if (miktar > stok) {
+      if (!window.confirm("Stokta " + adet(stok) + " adet var, " + adet(miktar) +
+        " adet satış giriyorsunuz. Stok eksiye düşecek. Devam edilsin mi?")) return;
+    }
+    D.satislar.push({
+      id: yeniId(), tarih: el("s-tarih").value || bugun(), urunId: id,
+      adet: miktar, fiyat: sayi(el("s-fiyat").value), not: el("s-not").value.trim()
+    });
+    kaydet(); hepsiniCiz();
+    el("s-adet").value = "1"; el("s-fiyat").value = "0"; el("s-not").value = "";
+    satisDurumGuncelle();
+    bildir("Satış kaydedildi: " + urun.ad, "iyi");
+  }
+
+  function satisTabloCiz() {
+    var ara = anahtarla(el("s-ara").value);
+    var tb = tabloKur(el("satis-tablo"), ["Tarih", "Ürün Adı", "Barkod No", "Kategori",
+      { ad: "Satış Adedi", hiza: "sayi" }, { ad: "Birim Satış", hiza: "sayi" },
+      { ad: "Toplam Satış", hiza: "sayi" }, { ad: "Ort. Maliyet", hiza: "sayi" },
+      { ad: "Kâr / Zarar", hiza: "sayi" }, "Müşteri / Not", { ad: "İşlem", hiza: "orta" }]);
+    var h = ozetHesapla();
+    var kayit = D.satislar.slice().reverse().filter(function (s) {
+      var u = urunBul(s.urunId); if (!u) return false;
+      if (!ara) return true;
+      return anahtarla(u.ad).indexOf(ara) >= 0 || anahtarla(s.not).indexOf(ara) >= 0;
+    });
+    if (!kayit.length) { bosSatir(tb, 11, "Kayıt yok."); return; }
+    kayit.forEach(function (s) {
+      var u = urunBul(s.urunId), k = h[u.id] || {}, ort = sayi(k.ortAlis);
+      var tr = document.createElement("tr");
+      hucre(tr, tarihYaz(s.tarih)); hucre(tr, u.ad);
+      hucre(tr, barkodUret(u.sira), "barkod-no"); hucre(tr, u.kategori);
+      hucre(tr, adet(s.adet), "sayi"); hucre(tr, para(s.fiyat), "sayi");
+      hucre(tr, para(sayi(s.adet) * sayi(s.fiyat)), "sayi"); hucre(tr, para(ort), "sayi");
+      hucre(tr, para((sayi(s.fiyat) - ort) * sayi(s.adet)), "sayi");
+      hucre(tr, s.not || "");
+      var td = document.createElement("td"); td.className = "orta";
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "btn tehlike kucuk"; b.textContent = "Sil";
+      b.addEventListener("click", function () { hareketSil("satislar", s.id); });
+      td.appendChild(b); tr.appendChild(td);
+      tb.appendChild(tr);
+    });
+  }
+
+  function hareketSil(tur, id) {
+    if (!window.confirm("Bu hareket silinsin mi? Stok ve raporlar yeniden hesaplanır.")) return;
+    D[tur] = D[tur].filter(function (k) { return k.id !== id; });
+    kaydet(); hepsiniCiz(); bildir("Hareket silindi.", "iyi");
+  }
+
+  /* ---------------- ÜRÜN LİSTESİ ---------------- */
+  function listeCiz() {
+    var ara = anahtarla(el("l-ara").value);
+    var katSec = el("l-kategori").value;
+    var sirala = el("l-sirala").value;
+    var tb = tabloKur(el("liste-tablo"), ["Barkod", "Ürün Adı", "Kategori", "Barkod No",
+      { ad: "Giriş", hiza: "sayi" }, { ad: "Çıkış", hiza: "sayi" }, { ad: "Stok", hiza: "sayi" },
+      { ad: "Ort. Alış", hiza: "sayi" }, { ad: "Stok Değeri", hiza: "sayi" },
+      { ad: "Son Alış", hiza: "sayi" }, { ad: "İşlem", hiza: "orta" }]);
+    var sat = urunSatirlari().filter(function (u) {
+      if (katSec && u.kategori !== katSec) return false;
+      if (!ara) return true;
+      return anahtarla(u.ad).indexOf(ara) >= 0 || u.barkod.indexOf(el("l-ara").value.trim()) >= 0;
+    });
+    if (sirala === "ad") sat.sort(function (a, b) { return a.ad.localeCompare(b.ad, "tr"); });
+    else if (sirala === "stok") sat.sort(function (a, b) { return b.stok - a.stok; });
+    else if (sirala === "deger") sat.sort(function (a, b) { return b.deger - a.deger; });
+    else sat.sort(function (a, b) { return a.sira - b.sira; });
+
+    if (!sat.length) { bosSatir(tb, 11, "Ürün yok. Ürün Giriş sayfasından ekleyebilirsiniz."); return; }
+    var enBuyuk = 0;
+    sat.forEach(function (u) { enBuyuk = Math.max(enBuyuk, u.stok); });
+
+    sat.forEach(function (u) {
+      var tr = document.createElement("tr");
+      var td = document.createElement("td");
+      td.className = "orta";
+      td.innerHTML = barkodSvg(u.barkod, 46, false); /* yalnızca rakamdan üretilen SVG */
+      tr.appendChild(td);
+      hucre(tr, u.ad); hucre(tr, u.kategori); hucre(tr, u.barkod, "barkod-no");
+      hucre(tr, adet(u.giris), "sayi"); hucre(tr, adet(u.cikis), "sayi");
+      var st = hucre(tr, adet(u.stok), "sayi stok-hucre");
+      var bar = document.createElement("div"); bar.className = "stok-bar";
+      var ic = document.createElement("span");
+      ic.style.width = (enBuyuk > 0 ? Math.max(0, Math.min(100, u.stok / enBuyuk * 100)) : 0) + "%";
+      bar.appendChild(ic); st.appendChild(bar);
+      hucre(tr, para(u.ortAlis), "sayi"); hucre(tr, para(u.deger), "sayi"); hucre(tr, para(u.sonAlis), "sayi");
+      var it = document.createElement("td"); it.className = "orta";
+      var d = document.createElement("button");
+      d.type = "button"; d.className = "btn ikincil kucuk"; d.textContent = "Düzenle";
+      d.addEventListener("click", function () { duzenlePenceresi(u.id); });
+      var s = document.createElement("button");
+      s.type = "button"; s.className = "btn tehlike kucuk"; s.textContent = "Sil";
+      s.style.marginLeft = "5px";
+      s.addEventListener("click", function () { urunSil(u.id); });
+      it.appendChild(d); it.appendChild(s); tr.appendChild(it);
+      tb.appendChild(tr);
+    });
+  }
+
+  function urunSil(id) {
+    var u = urunBul(id); if (!u) return;
+    if (!window.confirm("\"" + u.ad + "\" ürünü ve buna bağlı tüm giriş/satış hareketleri silinsin mi? Bu işlem geri alınamaz.")) return;
+    D.urunler = D.urunler.filter(function (x) { return x.id !== id; });
+    D.girisler = D.girisler.filter(function (x) { return x.urunId !== id; });
+    D.satislar = D.satislar.filter(function (x) { return x.urunId !== id; });
+    delete D.etiketAdet[id];
+    kaydet(); hepsiniCiz(); bildir("Ürün silindi.", "iyi");
+  }
+
+  function duzenlePenceresi(id) {
+    var u = urunBul(id); if (!u) return;
+    duzenlenenId = id;
+    kategoriSecenek(el("d-kategori"), false);
+    el("d-ad").value = u.ad;
+    el("d-kategori").value = u.kategori;
+    el("pencere-ortu").classList.add("gorunur");
+    el("d-ad").focus();
+  }
+  function pencereKapat() { el("pencere-ortu").classList.remove("gorunur"); duzenlenenId = null; }
+  function duzenleKaydet(e) {
+    e.preventDefault();
+    var u = urunBul(duzenlenenId); if (!u) { pencereKapat(); return; }
+    var ad = el("d-ad").value.trim();
+    if (!ad) { bildir("Ürün adı boş olamaz.", "kotu"); return; }
+    var baska = adaGoreBul(ad);
+    if (baska && baska.id !== u.id) { bildir("Bu ad başka bir üründe kullanılıyor.", "kotu"); return; }
+    u.ad = ad; u.kategori = el("d-kategori").value || "Diğer";
+    kaydet(); pencereKapat(); hepsiniCiz(); bildir("Ürün güncellendi.", "iyi");
+  }
+
+  /* ---------------- BARKOD ETİKET ---------------- */
+  function etiketTabloCiz() {
+    var tb = tabloKur(el("etiket-tablo"), ["Ürün Adı", "Kategori", "Barkod No",
+      { ad: "Mevcut Stok", hiza: "sayi" }, { ad: "Etiket Adedi", hiza: "orta" }]);
+    var sat = urunSatirlari().sort(function (a, b) { return a.sira - b.sira; });
+    if (!sat.length) { bosSatir(tb, 5, "Ürün yok."); return; }
+    sat.forEach(function (u) {
+      var tr = document.createElement("tr");
+      hucre(tr, u.ad); hucre(tr, u.kategori); hucre(tr, u.barkod, "barkod-no");
+      hucre(tr, adet(u.stok), "sayi");
+      var td = document.createElement("td"); td.className = "orta";
+      var g = document.createElement("input");
+      g.type = "number"; g.min = "0"; g.step = "1"; g.style.width = "88px";
+      g.value = sayi(D.etiketAdet[u.id]) || 0;
+      g.setAttribute("aria-label", u.ad + " için etiket adedi");
+      g.addEventListener("input", function () {
+        D.etiketAdet[u.id] = Math.max(0, Math.floor(sayi(g.value)));
+        kaydet(); etiketOnizleme();
+      });
+      td.appendChild(g); tr.appendChild(td);
+      tb.appendChild(tr);
+    });
+  }
+
+  function etiketOnizleme() {
+    var kap = el("etiket-alan"); kap.innerHTML = "";
+    var fiyatGoster = el("e-fiyat").checked;
+    var sat = urunSatirlari().sort(function (a, b) { return a.sira - b.sira; });
+    var toplam = 0;
+    sat.forEach(function (u) {
+      var n = Math.min(200, Math.max(0, Math.floor(sayi(D.etiketAdet[u.id]))));
+      for (var i = 0; i < n; i++) {
+        var d = document.createElement("div"); d.className = "etiket";
+        var ad = document.createElement("div"); ad.className = "ad"; ad.textContent = u.ad;
+        var bk = document.createElement("div");
+        bk.innerHTML = barkodSvg(u.barkod, 60, false); /* güvenli: yalnızca rakam */
+        var no = document.createElement("div"); no.className = "no"; no.textContent = u.barkod;
+        d.appendChild(ad); d.appendChild(bk); d.appendChild(no);
+        if (fiyatGoster) {
+          var f = document.createElement("div"); f.className = "fiyat";
+          f.textContent = para(u.sonAlis);
+          d.appendChild(f);
+        }
+        kap.appendChild(d);
+        toplam++;
+      }
+    });
+    el("e-onizleme-baslik").textContent = toplam > 0
+      ? "ETİKET ÖNİZLEME (" + toplam + " adet)"
+      : "ETİKET ÖNİZLEME";
+    if (!toplam) {
+      var b = document.createElement("p");
+      b.className = "bos-satir";
+      b.style.gridColumn = "1 / -1";
+      b.textContent = "Yukarıdaki tabloya etiket adedi yazın; etiketler burada oluşur.";
+      kap.appendChild(b);
+    }
+  }
+
+  /* ---------------- AYARLAR ---------------- */
+  function kategoriSecenek(secim, bosSecenek) {
+    var eski = secim.value;
+    secim.innerHTML = "";
+    if (bosSecenek) {
+      var o = document.createElement("option");
+      o.value = ""; o.textContent = "Tüm kategoriler";
+      secim.appendChild(o);
+    }
+    D.kategoriler.forEach(function (k) {
+      var o = document.createElement("option");
+      o.value = k; o.textContent = k;
+      secim.appendChild(o);
+    });
+    if (eski && D.kategoriler.indexOf(eski) >= 0) secim.value = eski;
+    else if (bosSecenek) secim.value = "";
+  }
+
+  function kategoriListeCiz() {
+    var kap = el("kat-liste"); kap.innerHTML = "";
+    if (!D.kategoriler.length) {
+      var p = document.createElement("p"); p.className = "bos-satir";
+      p.textContent = "Kategori yok."; kap.appendChild(p); return;
+    }
+    D.kategoriler.forEach(function (k) {
+      var d = document.createElement("span"); d.className = "kat-etiket";
+      var s = document.createElement("span"); s.textContent = k;
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = "\u00d7";
+      b.setAttribute("aria-label", k + " kategorisini sil");
+      b.addEventListener("click", function () {
+        var kullanan = D.urunler.filter(function (u) { return u.kategori === k; }).length;
+        if (kullanan && !window.confirm(k + " kategorisi " + kullanan + " üründe kullanılıyor. Bu ürünler \"Diğer\" olarak işaretlenecek. Silinsin mi?")) return;
+        D.kategoriler = D.kategoriler.filter(function (x) { return x !== k; });
+        if (D.kategoriler.indexOf("Diğer") < 0) D.kategoriler.push("Diğer");
+        D.urunler.forEach(function (u) { if (u.kategori === k) u.kategori = "Diğer"; });
+        kaydet(); hepsiniCiz(); bildir("Kategori silindi.", "iyi");
+      });
+      d.appendChild(s); d.appendChild(b); kap.appendChild(d);
+    });
+  }
+
+  /* ---------------- CSV / yedek ---------------- */
+  function indir(adi, icerik, tip) {
+    var blob = new Blob(["\ufeff" + icerik], { type: tip || "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = adi;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); document.body.removeChild(a); }, 400);
+  }
+  function csvHucre(v) {
+    var s = String(v === null || v === undefined ? "" : v);
+    return /[";\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function csvYap(basliklar, satirlar) {
+    var s = basliklar.map(csvHucre).join(";");
+    satirlar.forEach(function (r) { s += "\n" + r.map(csvHucre).join(";"); });
+    return s;
+  }
+  function csvGiris() {
+    var r = D.girisler.map(function (g) {
+      var u = urunBul(g.urunId) || { ad: "?", kategori: "", sira: 0 };
+      return [tarihYaz(g.tarih), u.ad, u.kategori, barkodUret(u.sira), g.adet, g.fiyat,
+        sayi(g.adet) * sayi(g.fiyat), g.not || ""];
+    });
+    indir("stok_girisleri.csv", csvYap(["Tarih", "Ürün Adı", "Kategori", "Barkod No", "Giriş Adedi",
+      "Birim Alış", "Toplam Tutar", "Not"], r));
+  }
+  function csvSatis() {
+    var h = ozetHesapla();
+    var r = D.satislar.map(function (s) {
+      var u = urunBul(s.urunId) || { ad: "?", kategori: "", sira: 0 };
+      var ort = sayi((h[s.urunId] || {}).ortAlis);
+      return [tarihYaz(s.tarih), u.ad, barkodUret(u.sira), u.kategori, s.adet, s.fiyat,
+        sayi(s.adet) * sayi(s.fiyat), ort, (sayi(s.fiyat) - ort) * sayi(s.adet), s.not || ""];
+    });
+    indir("satislar.csv", csvYap(["Tarih", "Ürün Adı", "Barkod No", "Kategori", "Satış Adedi",
+      "Birim Satış", "Toplam Satış", "Ort. Maliyet", "Kâr/Zarar", "Not"], r));
+  }
+  function csvListe() {
+    var r = urunSatirlari().sort(function (a, b) { return a.sira - b.sira; }).map(function (u) {
+      return [u.ad, u.kategori, u.barkod, u.giris, u.cikis, u.stok, u.ortAlis, u.deger, u.sonAlis];
+    });
+    indir("urun_listesi.csv", csvYap(["Ürün Adı", "Kategori", "Barkod No", "Giriş", "Çıkış",
+      "Stok", "Ort. Alış", "Stok Değeri", "Son Alış"], r));
+  }
+  function yedekIndir() {
+    indir("stok_yedek_" + bugun() + ".json", JSON.stringify(D, null, 2), "application/json;charset=utf-8");
+    bildir("Yedek dosyası indirildi.", "iyi");
+  }
+  function yedekYukle(dosya) {
+    var okuyucu = new FileReader();
+    okuyucu.onload = function () {
+      try {
+        var o = JSON.parse(String(okuyucu.result));
+        if (!window.confirm("Yedek yüklendiğinde mevcut veriler değiştirilecek. Devam edilsin mi?")) return;
+        icerikAl(o); kaydet(); hepsiniCiz();
+        bildir("Yedek geri yüklendi.", "iyi");
+      } catch (e) { bildir("Dosya okunamadı. Geçerli bir yedek dosyası seçin.", "kotu"); }
+    };
+    okuyucu.onerror = function () { bildir("Dosya okunamadı.", "kotu"); };
+    okuyucu.readAsText(dosya);
+  }
+  function tumunuSil() {
+    if (!window.confirm("Tüm ürünler, girişler ve satışlar silinecek. Bu işlem geri alınamaz. Emin misiniz?")) return;
+    if (!window.confirm("Son onay: veriler kalıcı olarak silinsin mi?")) return;
+    D.urunler = []; D.girisler = []; D.satislar = []; D.etiketAdet = {}; D.sonSira = 0; D.sonId = 0;
+    kaydet(); hepsiniCiz(); bildir("Tüm veriler silindi.", "iyi");
+  }
+  function ornekVeri() {
+    if (D.urunler.length && !window.confirm("Mevcut verilerin üzerine örnek veriler eklenecek. Devam edilsin mi?")) return;
+    var ornek = [
+      ["Lego Klasik Kutu", "Oyuncak", 10, 249.9, 3, 399.9],
+      ["Oyuncak Araba", "Oyuncak", 24, 39.5, 9, 74.9],
+      ["A4 Fotokopi Kağıdı", "Kırtasiye", 50, 89, 12, 129],
+      ["Tükenmez Kalem", "Kırtasiye", 100, 7.5, 38, 14.9],
+      ["Kablosuz Kulaklık", "Elektronik", 8, 640, 5, 899],
+      ["Cam Temizleyici", "Temizlik", 30, 24, 27, 39.9]
+    ];
+    ornek.forEach(function (o) {
+      var urun = adaGoreBul(o[0]);
+      if (!urun) {
+        D.sonSira += 1;
+        urun = { id: yeniId(), sira: D.sonSira, ad: o[0], kategori: o[1] };
+        D.urunler.push(urun);
+      }
+      D.girisler.push({ id: yeniId(), tarih: bugun(), urunId: urun.id, adet: o[2], fiyat: o[3], not: "Örnek tedarikçi" });
+      if (o[4] > 0) D.satislar.push({ id: yeniId(), tarih: bugun(), urunId: urun.id, adet: o[4], fiyat: o[5], not: "Örnek satış" });
+      D.etiketAdet[urun.id] = 2;
+    });
+    kaydet(); hepsiniCiz(); bildir("Örnek veriler yüklendi.", "iyi");
+  }
+
+  /* ---------------- sekmeler ---------------- */
+  function sekmeAc(adi) {
+    var dugmeler = el("sekmeler").querySelectorAll("button");
+    for (var i = 0; i < dugmeler.length; i++) {
+      var secili = dugmeler[i].getAttribute("data-sayfa") === adi;
+      dugmeler[i].setAttribute("aria-selected", secili ? "true" : "false");
+    }
+    var sayfalar = document.querySelectorAll(".sayfa");
+    for (var j = 0; j < sayfalar.length; j++) {
+      sayfalar[j].classList.toggle("aktif", sayfalar[j].id === "sayfa-" + adi);
+    }
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------------- tümünü çiz ---------------- */
+  function hepsiniCiz() {
+    kategoriSecenek(el("g-kategori"), false);
+    kategoriSecenek(el("l-kategori"), true);
+    kategoriListeCiz();
+
+    /* ürün adı öneri listesi */
+    var dl = el("urun-adlari"); dl.innerHTML = "";
+    D.urunler.forEach(function (u) {
+      var o = document.createElement("option"); o.value = u.ad; dl.appendChild(o);
+    });
+
+    /* satış ürün seçimi */
+    var ss = el("s-urun"), eski = ss.value;
+    ss.innerHTML = "";
+    var bos = document.createElement("option");
+    bos.value = ""; bos.textContent = D.urunler.length ? "Ürün seçin..." : "Henüz ürün yok";
+    ss.appendChild(bos);
+    var sat = urunSatirlari().sort(function (a, b) { return a.ad.localeCompare(b.ad, "tr"); });
+    sat.forEach(function (u) {
+      var o = document.createElement("option");
+      o.value = String(u.id);
+      o.textContent = u.ad + "  (stok " + adet(u.stok) + ")";
+      ss.appendChild(o);
+    });
+    if (eski) ss.value = eski;
+
+    ozetCiz(); girisTabloCiz(); satisTabloCiz(); listeCiz();
+    etiketTabloCiz(); etiketOnizleme(); satisDurumGuncelle();
+  }
+
+  /* ---------------- bağla ---------------- */
+  function baglan() {
+    el("sekmeler").addEventListener("click", function (e) {
+      var d = e.target.closest("button[data-sayfa]");
+      if (d) sekmeAc(d.getAttribute("data-sayfa"));
+    });
+
+    el("g-tarih").value = bugun();
+    el("s-tarih").value = bugun();
+
+    el("giris-form").addEventListener("submit", girisKaydet);
+    el("giris-form").addEventListener("reset", function () {
+      setTimeout(function () { el("g-tarih").value = bugun(); girisDurumGuncelle(); }, 0);
+    });
+    el("g-ad").addEventListener("input", girisDurumGuncelle);
+    el("g-ad").addEventListener("change", girisDurumGuncelle);
+    el("g-ara").addEventListener("input", girisTabloCiz);
+    el("g-csv").addEventListener("click", csvGiris);
+
+    el("satis-form").addEventListener("submit", satisKaydet);
+    el("satis-form").addEventListener("reset", function () {
+      setTimeout(function () { el("s-tarih").value = bugun(); satisDurumGuncelle(); }, 0);
+    });
+    el("s-urun").addEventListener("change", satisDurumGuncelle);
+    el("s-adet").addEventListener("input", satisDurumGuncelle);
+    el("s-fiyat").addEventListener("input", satisDurumGuncelle);
+    el("s-ara").addEventListener("input", satisTabloCiz);
+    el("s-csv").addEventListener("click", csvSatis);
+
+    el("l-ara").addEventListener("input", listeCiz);
+    el("l-kategori").addEventListener("change", listeCiz);
+    el("l-sirala").addEventListener("change", listeCiz);
+    el("l-csv").addEventListener("click", csvListe);
+
+    el("e-fiyat").addEventListener("change", etiketOnizleme);
+    el("e-yazdir").addEventListener("click", function () { window.print(); });
+    el("e-stok").addEventListener("click", function () {
+      urunSatirlari().forEach(function (u) { D.etiketAdet[u.id] = Math.max(0, u.stok); });
+      kaydet(); etiketTabloCiz(); etiketOnizleme();
+    });
+    el("e-birer").addEventListener("click", function () {
+      D.urunler.forEach(function (u) { D.etiketAdet[u.id] = 1; });
+      kaydet(); etiketTabloCiz(); etiketOnizleme();
+    });
+    el("e-sifirla").addEventListener("click", function () {
+      D.etiketAdet = {};
+      kaydet(); etiketTabloCiz(); etiketOnizleme();
+    });
+
+    el("kat-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var ad = el("kat-yeni").value.trim();
+      if (!ad) return;
+      var var_mi = D.kategoriler.some(function (k) { return anahtarla(k) === anahtarla(ad); });
+      if (var_mi) { bildir("Bu kategori zaten var.", "kotu"); return; }
+      D.kategoriler.push(ad);
+      el("kat-yeni").value = "";
+      kaydet(); hepsiniCiz(); bildir("Kategori eklendi: " + ad, "iyi");
+    });
+
+    el("a-yedek").addEventListener("click", yedekIndir);
+    el("a-geri").addEventListener("click", function () { el("a-dosya").click(); });
+    el("a-dosya").addEventListener("change", function () {
+      if (this.files && this.files[0]) yedekYukle(this.files[0]);
+      this.value = "";
+    });
+    el("a-ornek").addEventListener("click", ornekVeri);
+    el("a-temizle").addEventListener("click", tumunuSil);
+
+    el("duzenle-form").addEventListener("submit", duzenleKaydet);
+    el("d-iptal").addEventListener("click", pencereKapat);
+    el("pencere-ortu").addEventListener("click", function (e) {
+      if (e.target === el("pencere-ortu")) pencereKapat();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && el("pencere-ortu").classList.contains("gorunur")) pencereKapat();
+    });
+  }
+
+  yukle();
+  baglan();
+  hepsiniCiz();
+})();
+</script>
+</body>
+</html>
